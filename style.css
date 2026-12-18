@@ -291,10 +291,6 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 0 0 20px rgba(0, 229, 255, 0.08);
 }
 
-.pinned-header {
-  background: linear-gradient(90deg, var(--accent-dim), var(--bg-void));
-}
-
 .pinned-grid {
   display: flex;
   flex-direction: column;
@@ -335,34 +331,9 @@ input[type="range"]::-moz-range-thumb {
   color: #fff;
 }
 
-.pin-tag {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-  background: var(--bg-void);
-  padding: 0.2rem 0.45rem;
-  letter-spacing: 0.12em;
-  flex-shrink: 0;
-}
-
-/* Listbox Setlist */
+/* Listbox Setlist (Expands Smoothly via Show More) */
 .track-list {
   list-style: none;
-  max-height: 360px;
-  overflow-y: auto;
-}
-
-.track-list::-webkit-scrollbar {
-  width: 5px;
-}
-
-.track-list::-webkit-scrollbar-track {
-  background: var(--bg-void);
-}
-
-.track-list::-webkit-scrollbar-thumb {
-  background: var(--metal-highlight);
 }
 
 .track-item {
@@ -450,10 +421,10 @@ input[type="range"]::-moz-range-thumb {
   text-overflow: ellipsis;
 }
 
-/* Bottom RAR Downloads */
+/* Bottom Downloads (Full-Width Single Column) */
 .download-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: 1fr;
   gap: 1px;
   background: var(--metal-border);
 }
@@ -461,21 +432,21 @@ input[type="range"]::-moz-range-thumb {
 .dl-card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
   background: var(--bg-panel);
-  padding: 0.75rem 0.9rem;
+  padding: 0.8rem 0.95rem;
   text-decoration: none;
   color: var(--text-primary);
-  transition: background 0.15s ease;
+  transition: all 0.15s ease;
 }
 
 .dl-card:hover {
   background: var(--bg-hover);
+  color: var(--accent);
 }
 
 .dl-meta {
   min-width: 0;
+  width: 100%;
 }
 
 .dl-name {
@@ -485,104 +456,45 @@ input[type="range"]::-moz-range-thumb {
   text-overflow: ellipsis;
 }
 
-.dl-icon {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
+/* YouTube-Style Show More / Show Less Bar */
+.show-more-btn {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--metal-border);
-  color: var(--accent);
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
   background: var(--bg-void);
+  color: var(--text-muted);
+  border: none;
+  border-top: 1px solid var(--metal-border);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
-.dl-card:hover .dl-icon {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--bg-void);
+.show-more-btn:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
 }
 
-.dl-icon svg {
+.show-more-btn svg {
   width: 14px;
   height: 14px;
   stroke: currentColor;
   fill: none;
   stroke-width: 2;
+  transition: transform 0.2s ease;
 }
 
-/* Pagination Bar */
-.pagination-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.65rem 0.9rem;
-  background: var(--bg-void);
-  border-top: 1px solid var(--metal-border);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-}
-
-.page-info {
-  color: var(--text-muted);
-  letter-spacing: 0.08em;
-}
-
-.page-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.page-btn {
-  min-width: 28px;
-  height: 28px;
-  padding: 0 0.45rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-panel);
-  color: var(--text-muted);
-  border: 1px solid var(--metal-border);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.page-btn:hover:not(:disabled) {
-  color: var(--text-primary);
-  border-color: var(--metal-highlight);
-  background: var(--bg-hover);
-}
-
-.page-btn.active {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-dim);
-  font-weight: bold;
-}
-
-.page-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.page-btn svg {
-  width: 13px;
-  height: 13px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
+.show-more-btn.expanded svg {
+  transform: rotate(180deg);
 }
 
 @media (max-width: 600px) {
   #visualizer, .volume-wrap {
     display: none;
   }
-  .download-grid {
-    grid-template-columns: 1fr;
-  }
 }
-

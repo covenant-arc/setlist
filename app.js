@@ -1,20 +1,20 @@
 const BASE_PATH = "Setlist/";
 const JSON_URL = BASE_PATH + "Setlist.json";
 const PINNED_URL = BASE_PATH + "Pinned.json";
-const DOWNLOAD_PER_PAGE = 10;
+const INITIAL_VISIBLE_LIMIT = 10;
 
 let tracks = [];
 let downloadItems = [];
-let downloadCurrentPage = 1;
+let isTracksExpanded = false;
+let isDownloadsExpanded = false;
 
 const audio = document.getElementById("audio-engine");
 const pinnedSectionEl = document.getElementById("pinned-section");
 const pinnedListEl = document.getElementById("pinned-list");
-const pinnedCountEl = document.getElementById("pinned-count");
 const trackListEl = document.getElementById("track-list");
+const btnShowMoreTracks = document.getElementById("btn-show-more-tracks");
 const downloadListEl = document.getElementById("download-list");
-const downloadPaginationEl = document.getElementById("download-pagination");
-const rarCountEl = document.getElementById("rar-count");
+const btnShowMoreDownloads = document.getElementById("btn-show-more-downloads");
 
 const btnPlay = document.getElementById("btn-play");
 const iconPlay = document.getElementById("icon-play");
@@ -82,9 +82,6 @@ function renderSetlist() {
 
   if (pinnedItems.length > 0) {
     pinnedSectionEl.classList.remove("hidden");
-    if (pinnedCountEl) {
-      pinnedCountEl.textContent = `[${pinnedItems.length}]`;
-    }
     pinnedListEl.innerHTML = pinnedItems
       .map((t) => {
         const active = t.index === currentIndex;
@@ -106,7 +103,16 @@ function renderSetlist() {
     pinnedListEl.innerHTML = "";
   }
 
-  trackListEl.innerHTML = regularItems
+  const activeRegularPos = regularItems.findIndex((t) => t.index === currentIndex);
+  if (activeRegularPos >= INITIAL_VISIBLE_LIMIT) {
+    isTracksExpanded = true;
+  }
+
+  const visibleRegular = isTracksExpanded
+    ? regularItems
+    : regularItems.slice(0, INITIAL_VISIBLE_LIMIT);
+
+  trackListEl.innerHTML = visibleRegular
     .map((t, idx) => {
       const num = String(idx + 1).padStart(2, "0");
       const active = t.index === currentIndex;
@@ -124,30 +130,34 @@ function renderSetlist() {
       `;
     })
     .join("");
+
+  if (regularItems.length <= INITIAL_VISIBLE_LIMIT) {
+    btnShowMoreTracks.classList.add("hidden");
+  } else {
+    btnShowMoreTracks.classList.remove("hidden");
+    btnShowMoreTracks.classList.toggle("expanded", isTracksExpanded);
+    const extraCount = regularItems.length - INITIAL_VISIBLE_LIMIT;
+    btnShowMoreTracks.querySelector("span").textContent = isTracksExpanded
+      ? "SHOW LESS"
+      : `SHOW MORE (${extraCount})`;
+  }
 }
 
-function renderDownloads(page = 1) {
+function renderDownloads() {
   const totalItems = downloadItems.length;
-  if (rarCountEl) {
-    rarCountEl.textContent = `[${totalItems} FILES]`;
-  }
-
   if (totalItems === 0) {
     downloadListEl.innerHTML = "";
-    downloadPaginationEl.classList.add("hidden");
-    downloadPaginationEl.innerHTML = "";
+    btnShowMoreDownloads.classList.add("hidden");
     return;
   }
 
-  const totalPages = Math.max(1, Math.ceil(totalItems / DOWNLOAD_PER_PAGE));
-  downloadCurrentPage = Math.min(Math.max(1, page), totalPages);
+  const visibleItems = isDownloadsExpanded
+    ? downloadItems
+    : downloadItems.slice(0, INITIAL_VISIBLE_LIMIT);
 
-  const start = (downloadCurrentPage - 1) * DOWNLOAD_PER_PAGE;
-  const pageItems = downloadItems.slice(start, start + DOWNLOAD_PER_PAGE);
-
-  downloadListEl.innerHTML = pageItems
+  downloadListEl.innerHTML = visibleItems
     .map((item, idx) => {
-      const num = String(start + idx + 1).padStart(2, "0");
+      const num = String(idx + 1).padStart(2, "0");
       return `
         <a class="dl-card" href="${encodePath(item.file)}" download="${item.file}" title="Download ${item.file}">
           <div class="dl-meta">
@@ -158,31 +168,17 @@ function renderDownloads(page = 1) {
     })
     .join("");
 
-  if (totalPages <= 1) {
-    downloadPaginationEl.classList.add("hidden");
-    downloadPaginationEl.innerHTML = "";
+  if (totalItems <= INITIAL_VISIBLE_LIMIT) {
+    btnShowMoreDownloads.classList.add("hidden");
     return;
   }
 
-  downloadPaginationEl.classList.remove("hidden");
-
-  let pageButtons = "";
-  for (let p = 1; p <= totalPages; p++) {
-    pageButtons += `<button class="page-btn ${p === downloadCurrentPage ? "active" : ""}" data-page="${p}">${String(p).padStart(2, "0")}</button>`;
-  }
-
-  downloadPaginationEl.innerHTML = `
-    <span class="page-info">PAGE ${String(downloadCurrentPage).padStart(2, "0")}/${String(totalPages).padStart(2, "0")}</span>
-    <div class="page-controls">
-      <button class="page-btn" data-page="${downloadCurrentPage - 1}" ${downloadCurrentPage === 1 ? "disabled" : ""} aria-label="Previous Page">
-        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
-      ${pageButtons}
-      <button class="page-btn" data-page="${downloadCurrentPage + 1}" ${downloadCurrentPage === totalPages ? "disabled" : ""} aria-label="Next Page">
-        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-      </button>
-    </div>
-  `;
+  btnShowMoreDownloads.classList.remove("hidden");
+  btnShowMoreDownloads.classList.toggle("expanded", isDownloadsExpanded);
+  const extraCount = totalItems - INITIAL_VISIBLE_LIMIT;
+  btnShowMoreDownloads.querySelector("span").textContent = isDownloadsExpanded
+    ? "SHOW LESS"
+    : `SHOW MORE (${extraCount})`;
 }
 
 function loadTrack(index, autoplay = false) {
@@ -297,7 +293,6 @@ function getNextIndex() {
   return next < tracks.length ? next : 0;
 }
 
-// Unified End-of-Track Handler (Handles both natural end and manual 100% slider drag)
 function handleTrackComplete() {
   if (isTransitioning) return;
 
@@ -330,7 +325,6 @@ async function initSetlist() {
     const rars = Array.isArray(data.rars) ? data.rars : [];
     const txts = Array.isArray(data.txts) ? data.txts : [];
 
-    // Load rars and txts together on the download page while keeping JSON arrays separate
     downloadItems = [...rars, ...txts];
 
     let pinnedTitles = [];
@@ -360,7 +354,7 @@ async function initSetlist() {
 
     tracks = [...pinnedGroup, ...regularGroup];
 
-    renderDownloads(1);
+    renderDownloads();
 
     if (tracks.length > 0) {
       renderSetlist();
@@ -419,12 +413,15 @@ btnRepeat.addEventListener("click", () => {
 pinnedListEl.addEventListener("click", handleTrackRowClick);
 trackListEl.addEventListener("click", handleTrackRowClick);
 
-// Download Pagination Click
-downloadPaginationEl.addEventListener("click", (e) => {
-  const btn = e.target.closest(".page-btn");
-  if (!btn || btn.disabled) return;
-  const targetPage = Number(btn.dataset.page);
-  renderDownloads(targetPage);
+// Show More / Show Less Toggles
+btnShowMoreTracks.addEventListener("click", () => {
+  isTracksExpanded = !isTracksExpanded;
+  renderSetlist();
+});
+
+btnShowMoreDownloads.addEventListener("click", () => {
+  isDownloadsExpanded = !isDownloadsExpanded;
+  renderDownloads();
 });
 
 // Audio Engine Events
@@ -450,7 +447,7 @@ audio.addEventListener("error", () => {
   currentTitle.textContent = `ERROR LOADING: ${badTrack ? badTrack.audio : "TRACK"}`;
 });
 
-// Unified Slider Scrubbing (Mouse & Touch)
+// Unified Slider Scrubbing
 seekBar.addEventListener("pointerdown", () => {
   isSeeking = true;
 });
