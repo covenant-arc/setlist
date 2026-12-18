@@ -13,56 +13,74 @@
       <p class="subtitle">TRANSMISSIONS</p>
     </header>
 
-    <!-- Main Deck -->
-    <section class="player-deck">
+    <!-- Main Player Deck -->
+    <section id="player-deck" class="player-deck">
+      <!-- Mobile-Only Top Bar (Only Minimize Chevron 'v' on Left) -->
+      <div class="mobile-player-topbar">
+        <button id="btn-minimize-player" class="btn-icon btn-minimize" type="button" aria-label="Minimize player" title="Minimize">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+
+      <!-- 16:9 Media Stage (Video or Cover Image) -->
+      <div id="player-media-stage" class="player-media-stage hidden">
+        <video id="media-engine" playsinline preload="metadata"></video>
+        <img id="player-cover" class="hidden" src="" alt="Track cover" />
+        <button id="btn-fullscreen" class="btn-fullscreen hidden" type="button" title="Fullscreen" aria-label="Fullscreen">
+          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+      </div>
+
+      <!-- Visualizer Above Title on Mobile; Inline on Desktop -->
       <div class="track-readout">
-        <span id="track-index">[00/00]</span>
+        <div class="readout-top-row">
+          <span id="track-index">[00/00]</span>
+          <canvas id="visualizer" width="140" height="36"></canvas>
+        </div>
         <div class="track-meta">
           <h2 id="current-title">Loading transmissions...</h2>
+          <div class="artist-volume-row">
+            <p id="current-artist" class="current-artist">COVENANT ARC</p>
+            <div class="volume-wrap">
+              <svg class="vol-icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <input type="range" id="volume-bar" min="0" max="1" step="0.01" value="0.85" />
+            </div>
+          </div>
         </div>
-        <canvas id="visualizer" width="140" height="36"></canvas>
       </div>
 
+      <!-- Scrubber (Time Readouts Below Bar on Mobile like Reference) -->
       <div class="scrubber-wrap">
-        <span id="time-current">00:00</span>
         <input type="range" id="seek-bar" value="0" min="0" max="100" step="0.1" />
-        <span id="time-duration">00:00</span>
+        <div class="time-row">
+          <span id="time-current">00:00</span>
+          <span id="time-duration">00:00</span>
+        </div>
       </div>
 
-      <!-- Rectangular Icon-Only Transport Controls -->
+      <!-- Clean Transport Controls -->
       <div class="controls">
         <div class="transport">
-          <!-- Shuffle -->
           <button id="btn-shuffle" class="btn-icon" aria-label="Shuffle" title="Shuffle">
             <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
           </button>
-          <!-- Previous -->
           <button id="btn-prev" class="btn-icon" aria-label="Previous" title="Previous">
             <svg viewBox="0 0 24 24"><path d="M19 20L9 12l10-8v16zM5 19V5"/></svg>
           </button>
-          <!-- Play / Pause -->
           <button id="btn-play" class="btn-icon btn-primary" aria-label="Play or Pause" title="Play / Pause">
             <svg id="icon-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
             <svg id="icon-pause" class="hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           </button>
-          <!-- Stop -->
           <button id="btn-stop" class="btn-icon" aria-label="Stop" title="Stop">
             <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg>
           </button>
-          <!-- Next -->
           <button id="btn-next" class="btn-icon" aria-label="Next" title="Next">
             <svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>
           </button>
-          <!-- Repeat -->
           <button id="btn-repeat" class="btn-icon" aria-label="Repeat" title="Repeat">
             <svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
             <span id="repeat-badge" class="badge hidden">1</span>
           </button>
-        </div>
-
-        <div class="volume-wrap">
-          <svg class="vol-icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          <input type="range" id="volume-bar" min="0" max="1" step="0.01" value="0.85" />
         </div>
       </div>
     </section>
@@ -72,7 +90,7 @@
       <div id="pinned-list" class="pinned-grid" role="listbox"></div>
     </section>
 
-    <!-- Setlist Listbox -->
+    <!-- Setlist Queue -->
     <section class="panel-section">
       <ul id="track-list" class="track-list" role="listbox"></ul>
       <button id="btn-show-more-tracks" class="show-more-btn hidden" type="button">
@@ -92,7 +110,32 @@
     </section>
   </div>
 
-  <audio id="audio-engine" preload="metadata"></audio>
+  <!-- Mobile Sticky Bottom Miniplayer Footer -->
+  <div id="mini-player" class="mini-player" role="region" aria-label="Mini player">
+    <div id="mini-progress-bar" class="mini-progress-bar"></div>
+    <div id="mini-expand-area" class="mini-expand-area">
+      <div id="mini-thumb-wrap" class="mini-thumb-wrap">
+        <img id="mini-cover" class="hidden" src="" alt="" />
+        <span id="mini-fallback-icon" class="mini-fallback-icon">
+          <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </span>
+      </div>
+      <div class="mini-meta">
+        <div id="mini-title" class="mini-title">Loading transmissions...</div>
+        <div id="mini-subtitle" class="mini-subtitle">COVENANT ARC</div>
+      </div>
+    </div>
+    <div class="mini-actions">
+      <button id="mini-btn-play" class="mini-action-btn" type="button" aria-label="Play or Pause">
+        <svg id="mini-icon-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <svg id="mini-icon-pause" class="hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+      <button id="mini-btn-next" class="mini-action-btn" type="button" aria-label="Next">
+        <svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>
+      </button>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>

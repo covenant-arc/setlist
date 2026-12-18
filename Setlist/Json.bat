@@ -7,12 +7,26 @@ echo {> "%out%"
 
 echo   "tracks": [>> "%out%"
 set "first=1"
-for %%F in (*.wav *.mp3) do (
+for %%F in (*.wav *.mp3 *.ogg *.flac *.m4a *.mp4 *.webm *.mkv *.mov) do (
     if "!first!"=="0" echo     ,>> "%out%"
     set "first=0"
+
+    set "mtype=audio"
+    for %%E in (.mp4 .webm .mkv .mov) do (
+        if /I "%%~xF"=="%%E" set "mtype=video"
+    )
+
+    set "cov="
+    if exist "%%~nF.jpg" set "cov=%%~nF.jpg"
+    if not defined cov if exist "%%~nF.jpeg" set "cov=%%~nF.jpeg"
+    if not defined cov if exist "%%~nF.png" set "cov=%%~nF.png"
+    if not defined cov if exist "%%~nF.webp" set "cov=%%~nF.webp"
+
     echo     {>> "%out%"
     echo       "title": "%%~nF",>> "%out%"
-    echo       "audio": "%%~nxF">> "%out%"
+    echo       "file": "%%~nxF",>> "%out%"
+    echo       "type": "!mtype!",>> "%out%"
+    echo       "cover": "!cov!">> "%out%"
     echo     }>> "%out%"
 )
 echo   ],>> "%out%"

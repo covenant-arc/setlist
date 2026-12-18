@@ -2,13 +2,33 @@ const BASE_PATH = "Setlist/";
 const JSON_URL = BASE_PATH + "Setlist.json";
 const PINNED_URL = BASE_PATH + "Pinned.json";
 const INITIAL_VISIBLE_LIMIT = 10;
+const VIDEO_EXTS = [".mp4", ".webm", ".mkv", ".mov"];
 
 let tracks = [];
 let downloadItems = [];
+let trackDurations = {};
 let isTracksExpanded = false;
 let isDownloadsExpanded = false;
 
-const audio = document.getElementById("audio-engine");
+const playerDeck = document.getElementById("player-deck");
+const btnMinimizePlayer = document.getElementById("btn-minimize-player");
+const miniPlayer = document.getElementById("mini-player");
+const miniProgressBar = document.getElementById("mini-progress-bar");
+const miniExpandArea = document.getElementById("mini-expand-area");
+const miniCoverImg = document.getElementById("mini-cover");
+const miniFallbackIcon = document.getElementById("mini-fallback-icon");
+const miniTitle = document.getElementById("mini-title");
+const miniSubtitle = document.getElementById("mini-subtitle");
+const miniBtnPlay = document.getElementById("mini-btn-play");
+const miniIconPlay = document.getElementById("mini-icon-play");
+const miniIconPause = document.getElementById("mini-icon-pause");
+const miniBtnNext = document.getElementById("mini-btn-next");
+
+const media = document.getElementById("media-engine");
+const mediaStage = document.getElementById("player-media-stage");
+const playerCoverImg = document.getElementById("player-cover");
+const btnFullscreen = document.getElementById("btn-fullscreen");
+
 const pinnedSectionEl = document.getElementById("pinned-section");
 const pinnedListEl = document.getElementById("pinned-list");
 const trackListEl = document.getElementById("track-list");
@@ -31,6 +51,7 @@ const volumeBar = document.getElementById("volume-bar");
 const timeCurrent = document.getElementById("time-current");
 const timeDuration = document.getElementById("time-duration");
 const currentTitle = document.getElementById("current-title");
+const currentArtist = document.getElementById("current-artist");
 const trackIndexEl = document.getElementById("track-index");
 
 const canvas = document.getElementById("visualizer");
@@ -38,7 +59,7 @@ const ctx = canvas.getContext("2d");
 
 let currentIndex = 0;
 let isShuffle = false;
-let repeatMode = 0; // 0 = off, 1 = repeat all, 2 = repeat one
+let repeatMode = 0;
 let isTransitioning = false;
 let isSeeking = false;
 let audioCtx, analyser, source, dataArray;
@@ -50,6 +71,32 @@ function encodePath(filename) {
   return BASE_PATH + encodeURIComponent(filename);
 }
 
+function getMediaFile(track) {
+  return track.file || track.audio || "";
+}
+
+function parseTrackMeta(rawTitle) {
+  const str = String(rawTitle || "").trim();
+  const sepIdx = str.indexOf(" - ");
+  if (sepIdx !== -1) {
+    return {
+      artist: str.slice(0, sepIdx).trim(),
+      songTitle: str.slice(sepIdx + 3).trim()
+    };
+  }
+  return {
+    artist: "COVENANT ARC",
+    songTitle: str
+  };
+}
+
+function isVideoTrack(track) {
+  if (!track) return false;
+  if (track.type === "video") return true;
+  const fname = getMediaFile(track).toLowerCase();
+  return VIDEO_EXTS.some((ext) => fname.endsWith(ext));
+}
+
 function formatTime(sec) {
   if (!isFinite(sec)) return "00:00";
   const m = Math.floor(sec / 60).toString().padStart(2, "0");
@@ -57,20 +104,89 @@ function formatTime(sec) {
   return `${m}:${s}`;
 }
 
+function setMobilePlayerExpanded(expand) {
+  if (expand) {
+    playerDeck.classList.add("expanded");
+    document.body.classList.add("player-expanded");
+  } else {
+    playerDeck.classList.remove("expanded");
+    document.body.classList.remove("player-expanded");
+  }
+}
+
+function updateSeekFill(customPlayedPct = null) {
+  const playedPct =
+    customPlayedPct !== null
+      ? customPlayedPct
+      : media.duration
+      ? (media.currentTime / media.duration) * 100
+      : 0;
+
+  let bufferedPct = playedPct;
+  if (media.duration && media.buffered && media.buffered.length > 0) {
+    for (let i = 0; i < media.buffered.length; i++) {
+      if (media.buffered.start(i) <= media.currentTime && media.buffered.end(i) >= media.currentTime) {
+        bufferedPct = (media.buffered.end(i) / media.duration) * 100;
+        break;
+      }
+    }
+    if (bufferedPct < playedPct) {
+      bufferedPct = (media.buffered.end(media.buffered.length - 1) / media.duration) * 100;
+    }
+  }
+
+  const clampedPlayed = `${Math.min(100, Math.max(0, playedPct))}%`;
+  seekBar.style.setProperty("--played-pct", clampedPlayed);
+  seekBar.style.setProperty("--buffered-pct", `${Math.min(100, Math.max(playedPct, bufferedPct))}%`);
+  if (miniProgressBar) {
+    miniProgressBar.style.setProperty("--played-pct", clampedPlayed);
+  }
+}
+
+function updateVolumeFill() {
+  const volPct = Number(volumeBar.value) * 100;
+  volumeBar.style.setProperty("--vol-pct", `${volPct}%`);
+}
+
 function updatePlayIcons(isPlaying) {
   if (isPlaying) {
     iconPlay.classList.add("hidden");
     iconPause.classList.remove("hidden");
+    miniIconPlay.classList.add("hidden");
+    miniIconPause.classList.remove("hidden");
   } else {
     iconPlay.classList.remove("hidden");
     iconPause.classList.add("hidden");
+    miniIconPlay.classList.remove("hidden");
+    miniIconPause.classList.add("hidden");
   }
   renderSetlist();
 }
 
+function renderRowMedia(track, active, isPlaying) {
+  const btnIcon = active && isPlaying ? SVG_PAUSE : SVG_PLAY;
+  if (track.cover && track.cover.trim() !== "") {
+    return `
+      <div class="row-thumb">
+        <img src="${encodePath(track.cover)}" alt="${track.title}" loading="lazy" />
+        <div class="row-thumb-overlay">${btnIcon}</div>
+      </div>
+    `;
+  }
+  if (isVideoTrack(track)) {
+    return `
+      <div class="row-thumb is-video-placeholder">
+        <span>MP4</span>
+        <div class="row-thumb-overlay">${btnIcon}</div>
+      </div>
+    `;
+  }
+  return `<button class="row-play-btn" aria-label="Play ${track.title}">${btnIcon}</button>`;
+}
+
 function renderSetlist() {
   if (!tracks.length) return;
-  const isPlaying = !audio.paused;
+  const isPlaying = !media.paused;
 
   const pinnedItems = tracks
     .map((t, i) => ({ ...t, index: i }))
@@ -85,13 +201,15 @@ function renderSetlist() {
     pinnedListEl.innerHTML = pinnedItems
       .map((t) => {
         const active = t.index === currentIndex;
-        const btnIcon = active && isPlaying ? SVG_PAUSE : SVG_PLAY;
+        const dur = trackDurations[getMediaFile(t)] || "";
+        const meta = parseTrackMeta(t.title);
         return `
           <div class="pinned-card track-row ${active ? "active" : ""}" role="option" aria-selected="${active}" data-index="${t.index}">
-            <button class="row-play-btn" aria-label="Play ${t.title}">${btnIcon}</button>
+            ${renderRowMedia(t, active, isPlaying)}
             <div class="track-info">
               <div class="name-group">
-                <div class="t-title">${t.title}</div>
+                <div class="t-title">${meta.songTitle}</div>
+                <div class="t-sub">${meta.artist}${dur ? ` • ${dur}` : ""}</div>
               </div>
             </div>
           </div>
@@ -116,14 +234,16 @@ function renderSetlist() {
     .map((t, idx) => {
       const num = String(idx + 1).padStart(2, "0");
       const active = t.index === currentIndex;
-      const btnIcon = active && isPlaying ? SVG_PAUSE : SVG_PLAY;
+      const dur = trackDurations[getMediaFile(t)] || "";
+      const meta = parseTrackMeta(t.title);
       return `
         <li class="track-item track-row ${active ? "active" : ""}" role="option" aria-selected="${active}" data-index="${t.index}">
-          <button class="row-play-btn" aria-label="Play ${t.title}">${btnIcon}</button>
+          ${renderRowMedia(t, active, isPlaying)}
           <div class="track-info">
             <span class="num">${num}</span>
             <div class="name-group">
-              <div class="t-title">${t.title}</div>
+              <div class="t-title">${meta.songTitle}</div>
+              <div class="t-sub">${meta.artist}${dur ? ` • ${dur}` : ""}</div>
             </div>
           </div>
         </li>
@@ -181,25 +301,72 @@ function renderDownloads() {
     : `SHOW MORE (${extraCount})`;
 }
 
+function updateMainStage(track) {
+  const isVid = isVideoTrack(track);
+  const hasCover = track && track.cover && track.cover.trim() !== "";
+
+  if (hasCover) {
+    miniCoverImg.src = encodePath(track.cover);
+    miniCoverImg.classList.remove("hidden");
+    miniFallbackIcon.classList.add("hidden");
+  } else {
+    miniCoverImg.classList.add("hidden");
+    miniCoverImg.removeAttribute("src");
+    miniFallbackIcon.classList.remove("hidden");
+  }
+
+  if (isVid) {
+    mediaStage.classList.remove("hidden", "is-cover-only");
+    media.classList.remove("hidden");
+    btnFullscreen.classList.remove("hidden");
+    playerCoverImg.classList.add("hidden");
+    if (hasCover) {
+      media.poster = encodePath(track.cover);
+    } else {
+      media.removeAttribute("poster");
+    }
+  } else if (hasCover) {
+    mediaStage.classList.remove("hidden");
+    mediaStage.classList.add("is-cover-only");
+    media.classList.add("hidden");
+    btnFullscreen.classList.add("hidden");
+    playerCoverImg.onerror = () => mediaStage.classList.add("hidden");
+    playerCoverImg.src = encodePath(track.cover);
+    playerCoverImg.classList.remove("hidden");
+  } else {
+    mediaStage.classList.add("hidden");
+    media.classList.add("hidden");
+    btnFullscreen.classList.add("hidden");
+    playerCoverImg.classList.add("hidden");
+  }
+}
+
 function loadTrack(index, autoplay = false) {
   if (!tracks.length) return;
   isTransitioning = true;
   currentIndex = index;
   const track = tracks[currentIndex];
+  const file = getMediaFile(track);
+  const meta = parseTrackMeta(track.title);
 
-  currentTitle.textContent = track.title;
+  currentTitle.textContent = meta.songTitle;
+  currentArtist.textContent = meta.artist;
+  miniTitle.textContent = meta.songTitle;
+  miniSubtitle.textContent = meta.artist;
   trackIndexEl.textContent = `[${String(currentIndex + 1).padStart(2, "0")}/${String(tracks.length).padStart(2, "0")}]`;
+  updateMainStage(track);
 
   seekBar.value = 0;
+  updateSeekFill(0);
   timeCurrent.textContent = "00:00";
-  timeDuration.textContent = "00:00";
+  timeDuration.textContent = trackDurations[file] || "00:00";
 
-  audio.pause();
-  audio.src = encodePath(track.audio);
-  audio.currentTime = 0;
+  media.pause();
+  media.src = encodePath(file);
+  media.currentTime = 0;
 
   if (autoplay) {
-    playAudio();
+    playMedia();
   } else {
     updatePlayIcons(false);
     isTransitioning = false;
@@ -212,7 +379,7 @@ function initVisualizer() {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     analyser = audioCtx.createAnalyser();
     analyser.fftSize = 64;
-    source = audioCtx.createMediaElementSource(audio);
+    source = audioCtx.createMediaElementSource(media);
     source.connect(analyser);
     analyser.connect(audioCtx.destination);
     dataArray = new Uint8Array(analyser.frequencyBinCount);
@@ -226,8 +393,8 @@ function drawVisualizer() {
   requestAnimationFrame(drawVisualizer);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  if (!analyser || audio.paused) {
-    ctx.fillStyle = "#232834";
+  if (!analyser || media.paused) {
+    ctx.fillStyle = "#262626";
     for (let i = 0; i < 16; i++) {
       ctx.fillRect(i * 9, canvas.height - 3, 5, 3);
     }
@@ -243,14 +410,14 @@ function drawVisualizer() {
   }
 }
 
-async function playAudio() {
+async function playMedia() {
   if (!tracks.length) return;
   try {
     initVisualizer();
     if (audioCtx && audioCtx.state === "suspended") {
       await audioCtx.resume();
     }
-    await audio.play();
+    await media.play();
     updatePlayIcons(true);
   } catch (err) {
     console.warn("Playback error:", err);
@@ -264,18 +431,19 @@ async function playAudio() {
 
 function togglePlay() {
   if (!tracks.length) return;
-  if (audio.paused) {
-    playAudio();
+  if (media.paused) {
+    playMedia();
   } else {
-    audio.pause();
+    media.pause();
     updatePlayIcons(false);
   }
 }
 
-function stopAudio() {
-  audio.pause();
-  audio.currentTime = 0;
+function stopMedia() {
+  media.pause();
+  media.currentTime = 0;
   seekBar.value = 0;
+  updateSeekFill(0);
   timeCurrent.textContent = "00:00";
   updatePlayIcons(false);
 }
@@ -299,16 +467,17 @@ function handleTrackComplete() {
   if (repeatMode === 2) {
     isTransitioning = true;
     seekBar.value = 0;
+    updateSeekFill(0);
     timeCurrent.textContent = "00:00";
-    audio.pause();
-    audio.currentTime = 0;
-    playAudio();
+    media.pause();
+    media.currentTime = 0;
+    playMedia();
     return;
   }
 
   const isLastTrack = currentIndex === tracks.length - 1;
   if (repeatMode === 0 && !isShuffle && isLastTrack) {
-    stopAudio();
+    stopMedia();
     return;
   }
 
@@ -340,12 +509,12 @@ async function initSetlist() {
 
     const pinnedGroup = [];
     pinnedTitles.forEach((pinnedTitle) => {
-      const found = rawTracks.find(
+      const matches = rawTracks.filter(
         (t) => t.title.trim().toLowerCase() === pinnedTitle
       );
-      if (found) {
+      matches.forEach((found) => {
         pinnedGroup.push({ ...found, isPinned: true });
-      }
+      });
     });
 
     const regularGroup = rawTracks
@@ -360,10 +529,12 @@ async function initSetlist() {
       renderSetlist();
       loadTrack(0, false);
     } else {
-      currentTitle.textContent = "No audio files found in Setlist.json";
+      currentTitle.textContent = "No media files found in Setlist.json";
+      miniTitle.textContent = "No media files found";
     }
   } catch (err) {
     currentTitle.textContent = "Run Setlist/Json.bat to generate Setlist.json";
+    miniTitle.textContent = "Run Setlist/Json.bat";
     console.error("Failed to load Setlist/Setlist.json:", err);
   }
 }
@@ -377,16 +548,50 @@ function handleTrackRowClick(e) {
   } else {
     loadTrack(idx, true);
   }
+  if (window.innerWidth <= 900) {
+    setMobilePlayerExpanded(true);
+  }
 }
+
+// Mobile Expand / Minimize Events
+btnMinimizePlayer.addEventListener("click", () => {
+  setMobilePlayerExpanded(false);
+});
+
+miniExpandArea.addEventListener("click", () => {
+  setMobilePlayerExpanded(true);
+});
+
+miniBtnPlay.addEventListener("click", (e) => {
+  e.stopPropagation();
+  togglePlay();
+});
+
+miniBtnNext.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (!tracks.length) return;
+  loadTrack(getNextIndex(), true);
+});
+
+// Click video directly to play/pause; button or double-click for fullscreen
+media.addEventListener("click", togglePlay);
+media.addEventListener("dblclick", () => {
+  if (media.requestFullscreen) media.requestFullscreen();
+});
+btnFullscreen.addEventListener("click", () => {
+  if (media.requestFullscreen) media.requestFullscreen();
+  else if (media.webkitEnterFullscreen) media.webkitEnterFullscreen();
+});
 
 // Transport Events
 btnPlay.addEventListener("click", togglePlay);
-btnStop.addEventListener("click", stopAudio);
+btnStop.addEventListener("click", stopMedia);
 
 btnPrev.addEventListener("click", () => {
   if (!tracks.length) return;
-  if (audio.currentTime > 3) {
-    audio.currentTime = 0;
+  if (media.currentTime > 3) {
+    media.currentTime = 0;
+    updateSeekFill(0);
     return;
   }
   const prev = (currentIndex - 1 + tracks.length) % tracks.length;
@@ -409,7 +614,7 @@ btnRepeat.addEventListener("click", () => {
   repeatBadge.classList.toggle("hidden", repeatMode !== 2);
 });
 
-// Listbox & Pinned Clicks
+// Queue & Pinned Clicks
 pinnedListEl.addEventListener("click", handleTrackRowClick);
 trackListEl.addEventListener("click", handleTrackRowClick);
 
@@ -424,27 +629,43 @@ btnShowMoreDownloads.addEventListener("click", () => {
   renderDownloads();
 });
 
-// Audio Engine Events
-audio.addEventListener("loadedmetadata", () => {
-  timeDuration.textContent = formatTime(audio.duration);
+// Media Engine & Buffer Progress Events
+media.addEventListener("loadedmetadata", () => {
+  const formatted = formatTime(media.duration);
+  timeDuration.textContent = formatted;
+  updateSeekFill();
+  const track = tracks[currentIndex];
+  if (track) {
+    trackDurations[getMediaFile(track)] = formatted;
+    renderSetlist();
+  }
 });
 
-audio.addEventListener("timeupdate", () => {
-  if (!audio.duration || isSeeking || isTransitioning) return;
-  seekBar.value = (audio.currentTime / audio.duration) * 100;
-  timeCurrent.textContent = formatTime(audio.currentTime);
+media.addEventListener("progress", () => {
+  if (!isSeeking && !isTransitioning) {
+    updateSeekFill();
+  }
 });
 
-audio.addEventListener("ended", () => {
+media.addEventListener("timeupdate", () => {
+  if (!media.duration || isSeeking || isTransitioning) return;
+  const pct = (media.currentTime / media.duration) * 100;
+  seekBar.value = pct;
+  updateSeekFill(pct);
+  timeCurrent.textContent = formatTime(media.currentTime);
+});
+
+media.addEventListener("ended", () => {
   if (isSeeking) return;
   handleTrackComplete();
 });
 
-audio.addEventListener("error", () => {
-  if (!audio.getAttribute("src")) return;
+media.addEventListener("error", () => {
+  if (!media.getAttribute("src")) return;
   const badTrack = tracks[currentIndex];
-  console.error("Audio failed to load:", badTrack ? badTrack.audio : "unknown");
-  currentTitle.textContent = `ERROR LOADING: ${badTrack ? badTrack.audio : "TRACK"}`;
+  console.error("Media failed to load:", badTrack ? getMediaFile(badTrack) : "unknown");
+  currentTitle.textContent = `ERROR LOADING: ${badTrack ? getMediaFile(badTrack) : "MEDIA"}`;
+  miniTitle.textContent = currentTitle.textContent;
 });
 
 // Unified Slider Scrubbing
@@ -453,24 +674,26 @@ seekBar.addEventListener("pointerdown", () => {
 });
 
 seekBar.addEventListener("input", () => {
-  if (!audio.duration || isTransitioning) return;
+  if (!media.duration || isTransitioning) return;
   const pct = Number(seekBar.value);
-  const targetTime = (pct / 100) * audio.duration;
+  updateSeekFill(pct);
+  const targetTime = (pct / 100) * media.duration;
   timeCurrent.textContent = formatTime(targetTime);
   if (pct < 99.5) {
-    audio.currentTime = targetTime;
+    media.currentTime = targetTime;
   }
 });
 
 function finishScrub() {
   if (!isSeeking) return;
   isSeeking = false;
-  if (!audio.duration || isTransitioning) return;
+  if (!media.duration || isTransitioning) return;
 
   if (Number(seekBar.value) >= 99.5) {
     handleTrackComplete();
   } else {
-    audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+    media.currentTime = (Number(seekBar.value) / 100) * media.duration;
+    updateSeekFill();
   }
 }
 
@@ -478,11 +701,14 @@ seekBar.addEventListener("pointerup", finishScrub);
 window.addEventListener("pointerup", finishScrub);
 
 volumeBar.addEventListener("input", () => {
-  audio.volume = volumeBar.value;
+  media.volume = volumeBar.value;
+  updateVolumeFill();
 });
 
 // Init
 document.addEventListener("DOMContentLoaded", () => {
-  audio.volume = volumeBar.value;
+  media.volume = volumeBar.value;
+  updateVolumeFill();
+  updateSeekFill(0);
   initSetlist();
 });

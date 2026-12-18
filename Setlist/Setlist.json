@@ -2,52 +2,72 @@
   "tracks": [
     {
       "title": "Covenant Arc - Stepped Into the Unknown - Transmission I",
-      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission I.wav"
+      "file": "Covenant Arc - Stepped Into the Unknown - Transmission I.wav",
+      "type": "audio",
+      "cover": ""
     }
     ,
     {
       "title": "Covenant Arc - Stepped Into the Unknown - Transmission II",
-      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission II.wav"
+      "file": "Covenant Arc - Stepped Into the Unknown - Transmission II.wav",
+      "type": "audio",
+      "cover": ""
     }
     ,
     {
       "title": "Covenant Arc - Stepped Into the Unknown - Transmission IIII",
-      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission IIII.wav"
+      "file": "Covenant Arc - Stepped Into the Unknown - Transmission IIII.wav",
+      "type": "audio",
+      "cover": ""
     }
     ,
     {
       "title": "Covenant Arc - Stepped Into the Unknown - Transmission IV",
-      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission IV.wav"
+      "file": "Covenant Arc - Stepped Into the Unknown - Transmission IV.wav",
+      "type": "audio",
+      "cover": ""
     }
     ,
     {
       "title": "Covenant Arc - Stepped Into the Unknown - Transmission V",
-      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission V.wav"
+      "file": "Covenant Arc - Stepped Into the Unknown - Transmission V.wav",
+      "type": "audio",
+      "cover": ""
     }
     ,
     {
       "title": "Covenant Arc - Stepped Into the Unknown - Transmission VI",
-      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission VI.wav"
+      "file": "Covenant Arc - Stepped Into the Unknown - Transmission VI.wav",
+      "type": "audio",
+      "cover": ""
     }
     ,
     {
       "title": "Covenant Arc - Stepped Into the Unknown - Transmission VII",
-      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission VII.wav"
+      "file": "Covenant Arc - Stepped Into the Unknown - Transmission VII.wav",
+      "type": "audio",
+      "cover": ""
     }
     ,
     {
       "title": "Human Transmission - Dynamic Groove",
-      "audio": "Human Transmission - Dynamic Groove.wav"
+      "file": "Human Transmission - Dynamic Groove.wav",
+      "type": "audio",
+      "cover": ""
     }
     ,
     {
       "title": "Human Transmission - Heavy Breakdown - Melodic",
-      "audio": "Human Transmission - Heavy Breakdown - Melodic.wav"
+      "file": "Human Transmission - Heavy Breakdown - Melodic.wav",
+      "type": "audio",
+      "cover": ""
     }
     ,
     {
       "title": "Human Transmission - Industrial Chant",
-      "audio": "Human Transmission - Industrial Chant.wav"
+      "file": "Human Transmission - Industrial Chant.wav",
+      "type": "audio",
+      "cover": ""
     }
   ],
   "rars": [
