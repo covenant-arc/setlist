@@ -847,7 +847,6 @@ input[type="range"] {
     background: var(--accent-cyan);
     pointer-events: none;
   }
-
   .mini-expand-area {
     display: flex;
     align-items: center;
@@ -855,38 +854,26 @@ input[type="range"] {
     flex: 1;
     min-width: 0;
     height: 100%;
+    padding-left: 0.4rem;
     cursor: pointer;
   }
 
   .mini-thumb-wrap {
     width: 44px;
     height: 44px;
-    border-radius: 6px;
+    border-radius: 4px;
     overflow: hidden;
     flex-shrink: 0;
     background: #080808;
-    border: 1px solid var(--metal-border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
   .mini-thumb-wrap img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
   }
 
-  .mini-fallback-icon {
-    color: var(--text-muted);
-    display: inline-flex;
-  }
-
-  .mini-fallback-icon svg {
-    width: 16px;
-    height: 16px;
-    fill: currentColor;
-  }
 
   .mini-meta {
     flex: 1;

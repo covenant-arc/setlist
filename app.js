@@ -304,16 +304,19 @@ function renderDownloads() {
 function updateMainStage(track) {
   const isVid = isVideoTrack(track);
   const hasCover = track && track.cover && track.cover.trim() !== "";
+  const miniThumbWrap = miniCoverImg.parentElement;
 
   if (hasCover) {
+    miniCoverImg.onerror = () => miniThumbWrap.classList.add("hidden");
     miniCoverImg.src = encodePath(track.cover);
     miniCoverImg.classList.remove("hidden");
-    miniFallbackIcon.classList.add("hidden");
+    miniThumbWrap.classList.remove("hidden");
   } else {
     miniCoverImg.classList.add("hidden");
     miniCoverImg.removeAttribute("src");
-    miniFallbackIcon.classList.remove("hidden");
+    miniThumbWrap.classList.add("hidden");
   }
+  if (miniFallbackIcon) miniFallbackIcon.classList.add("hidden");
 
   if (isVid) {
     mediaStage.classList.remove("hidden", "is-cover-only");
