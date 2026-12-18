@@ -18,6 +18,11 @@
   padding: 0;
 }
 
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 body {
   background-color: var(--bg-void);
   background-image: radial-gradient(circle at 50% 0%, #121620 0%, var(--bg-void) 70%);
@@ -33,28 +38,17 @@ body {
 .container {
   width: 100%;
   max-width: 780px;
+  min-width: 0;
 }
 
 .hidden {
   display: none !important;
 }
 
-/* Header */
 .header {
   border-left: 3px solid var(--accent);
   padding-left: 1rem;
   margin-bottom: 1.75rem;
-}
-
-.status-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--accent);
-  letter-spacing: 0.15em;
-  margin-bottom: 0.35rem;
 }
 
 h1 {
@@ -71,7 +65,6 @@ h1 {
   margin-top: 0.25rem;
 }
 
-/* Player Deck */
 .player-deck {
   background: linear-gradient(145deg, #11141c, #0a0c10);
   border: 1px solid var(--metal-border);
@@ -106,6 +99,7 @@ h1 {
   border: 1px solid var(--metal-border);
   padding: 0.35rem 0.55rem;
   background: var(--bg-void);
+  flex-shrink: 0;
 }
 
 .track-meta {
@@ -121,7 +115,6 @@ h1 {
   text-overflow: ellipsis;
 }
 
-/* Scrubber & Circular Sliders */
 .scrubber-wrap {
   display: flex;
   align-items: center;
@@ -168,7 +161,6 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
 }
 
-/* Rectangular Icon-Only Deck Controls */
 .controls {
   display: flex;
   align-items: center;
@@ -266,7 +258,6 @@ input[type="range"]::-moz-range-thumb {
   width: 75px;
 }
 
-/* Panels */
 .panel-section {
   background: var(--bg-panel);
   border: 1px solid var(--metal-border);
@@ -285,7 +276,6 @@ input[type="range"]::-moz-range-thumb {
   letter-spacing: 0.12em;
 }
 
-/* Pinned Section (Featured Top Layout) */
 .pinned-section {
   border-color: var(--accent);
   box-shadow: 0 0 20px rgba(0, 229, 255, 0.08);
@@ -331,7 +321,6 @@ input[type="range"]::-moz-range-thumb {
   color: #fff;
 }
 
-/* Listbox Setlist (Expands Smoothly via Show More) */
 .track-list {
   list-style: none;
 }
@@ -360,7 +349,6 @@ input[type="range"]::-moz-range-thumb {
   border-left: 2px solid var(--accent);
 }
 
-/* Circular Setlist Row Buttons */
 .row-play-btn {
   width: 32px;
   height: 32px;
@@ -421,10 +409,9 @@ input[type="range"]::-moz-range-thumb {
   text-overflow: ellipsis;
 }
 
-/* Bottom Downloads (Full-Width Single Column) */
 .download-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1px;
   background: var(--metal-border);
 }
@@ -432,6 +419,7 @@ input[type="range"]::-moz-range-thumb {
 .dl-card {
   display: flex;
   align-items: center;
+  min-width: 0;
   background: var(--bg-panel);
   padding: 0.8rem 0.95rem;
   text-decoration: none;
@@ -456,13 +444,11 @@ input[type="range"]::-moz-range-thumb {
   text-overflow: ellipsis;
 }
 
-/* YouTube-Style Show More / Show Less Bar */
 .show-more-btn {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
   padding: 0.75rem 1rem;
   background: var(--bg-void);
   color: var(--text-muted);
@@ -480,21 +466,157 @@ input[type="range"]::-moz-range-thumb {
   color: var(--accent);
 }
 
-.show-more-btn svg {
-  width: 14px;
-  height: 14px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
-  transition: transform 0.2s ease;
-}
+@media (max-width: 900px) {
+  body {
+    padding: 1.75rem 1.1rem;
+  }
 
-.show-more-btn.expanded svg {
-  transform: rotate(180deg);
-}
+  h1 {
+    font-size: 2.2rem;
+  }
 
-@media (max-width: 600px) {
-  #visualizer, .volume-wrap {
-    display: none;
+  .subtitle {
+    font-size: 1.15rem;
+  }
+
+  .player-deck {
+    padding: 1.75rem 1.4rem;
+  }
+
+  #track-index {
+    font-size: 1.2rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .track-meta h2 {
+    font-size: 1.45rem;
+  }
+
+  #visualizer {
+    width: 90px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .scrubber-wrap {
+    font-size: 1.1rem;
+    margin-bottom: 1.6rem;
+  }
+
+  input[type="range"] {
+    height: 6px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  .controls {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .transport {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .btn-icon {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: 56px;
+  }
+
+  .btn-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .badge {
+    font-size: 0.85rem;
+    top: 4px;
+    right: 6px;
+  }
+
+  .btn-primary {
+    flex: 1.35;
+    width: auto;
+  }
+
+  .volume-wrap {
+    width: 100%;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .vol-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  #volume-bar {
+    flex: 1;
+    width: auto;
+  }
+
+  .section-header {
+    font-size: 1.1rem;
+    padding: 1rem 1.15rem;
+  }
+
+  .pinned-card {
+    padding: 1.35rem 1.15rem;
+  }
+
+  .pinned-card .row-play-btn {
+    width: 50px;
+    height: 50px;
+  }
+
+  .pinned-card .t-title {
+    font-size: 1.32rem;
+  }
+
+  .track-item {
+    padding: 1.15rem 1.15rem;
+  }
+
+  .row-play-btn {
+    width: 46px;
+    height: 46px;
+  }
+
+  .row-play-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .num {
+    font-size: 1.1rem;
+  }
+
+  .t-title {
+    font-size: 1.24rem;
+  }
+
+  .dl-card {
+    padding: 1.2rem 1.15rem;
+  }
+
+  .dl-name {
+    font-size: 1.16rem;
+  }
+
+  .show-more-btn {
+    font-size: 1.1rem;
+    padding: 1.15rem;
   }
 }
