@@ -1,6 +1,27 @@
 {
   "tracks": [
     {
+      "title": "Covenant - Arc - Human Transmission - Dynamic Groove",
+      "file": "Covenant - Arc - Human Transmission - Dynamic Groove.wav",
+      "type": "audio",
+      "cover": ""
+    }
+    ,
+    {
+      "title": "Covenant Arc - Human Transmission - Heavy Breakdown - Melodic",
+      "file": "Covenant Arc - Human Transmission - Heavy Breakdown - Melodic.wav",
+      "type": "audio",
+      "cover": ""
+    }
+    ,
+    {
+      "title": "Covenant Arc - Human Transmission - Industrial Chant",
+      "file": "Covenant Arc - Human Transmission - Industrial Chant.wav",
+      "type": "audio",
+      "cover": ""
+    }
+    ,
+    {
       "title": "Covenant Arc - Stepped Into the Unknown - Transmission I",
       "file": "Covenant Arc - Stepped Into the Unknown - Transmission I.wav",
       "type": "audio",
@@ -48,29 +69,23 @@
       "type": "audio",
       "cover": ""
     }
-    ,
-    {
-      "title": "Human Transmission - Dynamic Groove",
-      "file": "Human Transmission - Dynamic Groove.wav",
-      "type": "audio",
-      "cover": ""
-    }
-    ,
-    {
-      "title": "Human Transmission - Heavy Breakdown - Melodic",
-      "file": "Human Transmission - Heavy Breakdown - Melodic.wav",
-      "type": "audio",
-      "cover": ""
-    }
-    ,
-    {
-      "title": "Human Transmission - Industrial Chant",
-      "file": "Human Transmission - Industrial Chant.wav",
-      "type": "audio",
-      "cover": ""
-    }
   ],
   "rars": [
+    {
+      "title": "Covenant - Arc - Human Transmission - Dynamic Groove",
+      "file": "Covenant - Arc - Human Transmission - Dynamic Groove.rar"
+    }
+    ,
+    {
+      "title": "Covenant Arc - Human Transmission - Heavy Breakdown - Melodic",
+      "file": "Covenant Arc - Human Transmission - Heavy Breakdown - Melodic.rar"
+    }
+    ,
+    {
+      "title": "Covenant Arc - Human Transmission - Industrial Chant",
+      "file": "Covenant Arc - Human Transmission - Industrial Chant.rar"
+    }
+    ,
     {
       "title": "Covenant Arc - Stepped Into the Unknown - Transmission I",
       "file": "Covenant Arc - Stepped Into the Unknown - Transmission I.rar"
@@ -104,21 +119,6 @@
     {
       "title": "Covenant Arc - Stepped Into the Unknown - Transmission VII",
       "file": "Covenant Arc - Stepped Into the Unknown - Transmission VII.rar"
-    }
-    ,
-    {
-      "title": "Human Transmission - Dynamic Groove",
-      "file": "Human Transmission - Dynamic Groove.rar"
-    }
-    ,
-    {
-      "title": "Human Transmission - Heavy Breakdown - Melodic",
-      "file": "Human Transmission - Heavy Breakdown - Melodic.rar"
-    }
-    ,
-    {
-      "title": "Human Transmission - Industrial Chant",
-      "file": "Human Transmission - Industrial Chant.rar"
     }
   ],
   "txts": [
