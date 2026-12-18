@@ -1,0 +1,69 @@
+{
+  "tracks": [
+    {
+      "title": "Covenant Arc - Stepped Into the Unknown - Transmission I",
+      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission I.wav"
+    }
+    ,
+    {
+      "title": "Covenant Arc - Stepped Into the Unknown - Transmission II",
+      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission II.wav"
+    }
+    ,
+    {
+      "title": "Covenant Arc - Stepped Into the Unknown - Transmission IIII",
+      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission IIII.wav"
+    }
+    ,
+    {
+      "title": "Covenant Arc - Stepped Into the Unknown - Transmission IV",
+      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission IV.wav"
+    }
+    ,
+    {
+      "title": "Covenant Arc - Stepped Into the Unknown - Transmission V",
+      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission V.wav"
+    }
+    ,
+    {
+      "title": "Covenant Arc - Stepped Into the Unknown - Transmission VI",
+      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission VI.wav"
+    }
+    ,
+    {
+      "title": "Covenant Arc - Stepped Into the Unknown - Transmission VII",
+      "audio": "Covenant Arc - Stepped Into the Unknown - Transmission VII.wav"
+    }
+    ,
+    {
+      "title": "Human Transmission - Dynamic Groove",
+      "audio": "Human Transmission - Dynamic Groove.wav"
+    }
+    ,
+    {
+      "title": "Human Transmission - Heavy Breakdown - Melodic",
+      "audio": "Human Transmission - Heavy Breakdown - Melodic.wav"
+    }
+    ,
+    {
+      "title": "Human Transmission - Industrial Chant",
+      "audio": "Human Transmission - Industrial Chant.wav"
+    }
+  ],
+  "rars": [
+    {
+      "title": "Human Transmission - Dynamic Groove",
+      "file": "Human Transmission - Dynamic Groove.rar"
+    }
+    ,
+    {
+      "title": "Human Transmission - Heavy Breakdown - Melodic",
+      "file": "Human Transmission - Heavy Breakdown - Melodic.rar"
+    }
+    ,
+    {
+      "title": "Human Transmission - Industrial Chant",
+      "file": "Human Transmission - Industrial Chant.rar"
+    }
+  ]
+}
