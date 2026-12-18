@@ -1,11 +1,11 @@
 const BASE_PATH = "Setlist/";
 const JSON_URL = BASE_PATH + "Setlist.json";
 const PINNED_URL = BASE_PATH + "Pinned.json";
-const RAR_PER_PAGE = 10;
+const DOWNLOAD_PER_PAGE = 10;
 
 let tracks = [];
-let rarItems = [];
-let rarCurrentPage = 1;
+let downloadItems = [];
+let downloadCurrentPage = 1;
 
 const audio = document.getElementById("audio-engine");
 const pinnedSectionEl = document.getElementById("pinned-section");
@@ -127,9 +127,9 @@ function renderSetlist() {
 }
 
 function renderDownloads(page = 1) {
-  const totalItems = rarItems.length;
+  const totalItems = downloadItems.length;
   if (rarCountEl) {
-    rarCountEl.textContent = `[${totalItems} TRACKS]`;
+    rarCountEl.textContent = `[${totalItems} FILES]`;
   }
 
   if (totalItems === 0) {
@@ -139,19 +139,19 @@ function renderDownloads(page = 1) {
     return;
   }
 
-  const totalPages = Math.max(1, Math.ceil(totalItems / RAR_PER_PAGE));
-  rarCurrentPage = Math.min(Math.max(1, page), totalPages);
+  const totalPages = Math.max(1, Math.ceil(totalItems / DOWNLOAD_PER_PAGE));
+  downloadCurrentPage = Math.min(Math.max(1, page), totalPages);
 
-  const start = (rarCurrentPage - 1) * RAR_PER_PAGE;
-  const pageItems = rarItems.slice(start, start + RAR_PER_PAGE);
+  const start = (downloadCurrentPage - 1) * DOWNLOAD_PER_PAGE;
+  const pageItems = downloadItems.slice(start, start + DOWNLOAD_PER_PAGE);
 
   downloadListEl.innerHTML = pageItems
-    .map((r, idx) => {
+    .map((item, idx) => {
       const num = String(start + idx + 1).padStart(2, "0");
       return `
-        <a class="dl-card" href="${encodePath(r.file)}" download="${r.file}" title="Download ${r.file}">
+        <a class="dl-card" href="${encodePath(item.file)}" download="${item.file}" title="Download ${item.file}">
           <div class="dl-meta">
-            <div class="dl-name">[${num}] ${r.title}</div>
+            <div class="dl-name">[${num}] ${item.title}</div>
           </div>
         </a>
       `;
@@ -168,17 +168,17 @@ function renderDownloads(page = 1) {
 
   let pageButtons = "";
   for (let p = 1; p <= totalPages; p++) {
-    pageButtons += `<button class="page-btn ${p === rarCurrentPage ? "active" : ""}" data-page="${p}">${String(p).padStart(2, "0")}</button>`;
+    pageButtons += `<button class="page-btn ${p === downloadCurrentPage ? "active" : ""}" data-page="${p}">${String(p).padStart(2, "0")}</button>`;
   }
 
   downloadPaginationEl.innerHTML = `
-    <span class="page-info">PAGE ${String(rarCurrentPage).padStart(2, "0")}/${String(totalPages).padStart(2, "0")}</span>
+    <span class="page-info">PAGE ${String(downloadCurrentPage).padStart(2, "0")}/${String(totalPages).padStart(2, "0")}</span>
     <div class="page-controls">
-      <button class="page-btn" data-page="${rarCurrentPage - 1}" ${rarCurrentPage === 1 ? "disabled" : ""} aria-label="Previous Page">
+      <button class="page-btn" data-page="${downloadCurrentPage - 1}" ${downloadCurrentPage === 1 ? "disabled" : ""} aria-label="Previous Page">
         <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
       ${pageButtons}
-      <button class="page-btn" data-page="${rarCurrentPage + 1}" ${rarCurrentPage === totalPages ? "disabled" : ""} aria-label="Next Page">
+      <button class="page-btn" data-page="${downloadCurrentPage + 1}" ${downloadCurrentPage === totalPages ? "disabled" : ""} aria-label="Next Page">
         <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
     </div>
@@ -327,7 +327,11 @@ async function initSetlist() {
     const data = await res.json();
 
     const rawTracks = Array.isArray(data) ? data : (Array.isArray(data.tracks) ? data.tracks : []);
-    rarItems = Array.isArray(data.rars) ? data.rars : [];
+    const rars = Array.isArray(data.rars) ? data.rars : [];
+    const txts = Array.isArray(data.txts) ? data.txts : [];
+
+    // Load rars and txts together on the download page while keeping JSON arrays separate
+    downloadItems = [...rars, ...txts];
 
     let pinnedTitles = [];
     try {
@@ -415,7 +419,7 @@ btnRepeat.addEventListener("click", () => {
 pinnedListEl.addEventListener("click", handleTrackRowClick);
 trackListEl.addEventListener("click", handleTrackRowClick);
 
-// RAR Pagination Click
+// Download Pagination Click
 downloadPaginationEl.addEventListener("click", (e) => {
   const btn = e.target.closest(".page-btn");
   if (!btn || btn.disabled) return;
